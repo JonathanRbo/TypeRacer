@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TypeRacer BR ⌨️🏁</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ========== RESET & BASE ========== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --neon-cyan: #00f0ff;
+      --neon-pink: #ff2d95;
+      --neon-green: #39ff14;
+      --neon-yellow: #ffe600;
+      --neon-purple: #b026ff;
+      --bg-dark: #0a0a1a;
+      --bg-card: #12122a;
+      --bg-input: #1a1a3e;
+      --text: #e0e0ff;
+      --text-dim: #6a6a9a;
+      --correct: #39ff14;
+      --wrong: #ff2d55;
+      --glow-cyan: 0 0 10px #00f0ff, 0 0 30px #00f0ff44;
+      --glow-pink: 0 0 10px #ff2d95, 0 0 30px #ff2d9544;
+      --glow-green: 0 0 10px #39ff14, 0 0 30px #39ff1444;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ========== BACKGROUND ANIMATION ========== */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background:
+        radial-gradient(ellipse at 20% 50%, #0f0f3a 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, #1a0a2e 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, #0a1628 0%, transparent 50%);
+      z-index: -1;
+    }
+
+    /* ========== SCREENS ========== */
+    .screen {
+      display: none;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      min-height: 100vh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .screen.active { display: flex; }
+
+    /* ========== START SCREEN ========== */
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+    .logo .type { color: var(--neon-cyan); text-shadow: var(--glow-cyan); }
+    .logo .racer { color: var(--neon-pink); text-shadow: var(--glow-pink); }
+    .logo .br { color: var(--neon-green); text-shadow: var(--glow-green); }
+
+    .subtitle {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .category-section {
+      width: 100%;
+      max-width: 500px;
+      margin-bottom: 30px;
+    }
+    .category-section label {
+      display: block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .cat-btn {
+      background: var(--bg-card);
+      border: 1px solid #2a2a5a;
+      color: var(--text);
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .cat-btn:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+    .cat-btn.selected {
+      border-color: var(--neon-cyan);
+      background: #00f0ff15;
+      color: var(--neon-cyan);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .player-input {
+      width: 100%;
+      max-width: 500px;
+      margin-bottom: 30px;
+    }
+    .player-input label {
+      display: block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+    .player-input input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid #2a2a5a;
+      color: var(--text);
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .player-input input:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: var(--glow-cyan);
+    }
+    .player-input input::placeholder { color: var(--text-dim); }
+
+    .btn-play {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding: 16px 60px;
+      border: 2px solid var(--neon-cyan);
+      background: transparent;
+      color: var(--neon-cyan);
+      border-radius: 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-play:hover {
+      background: var(--neon-cyan);
+      color: var(--bg-dark);
+      box-shadow: var(--glow-cyan);
+      transform: scale(1.05);
+    }
+
+    /* ========== COUNTDOWN ========== */
+    .countdown-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: #0a0a1acc;
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .countdown-overlay.active { display: flex; }
+    .countdown-number {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 8rem;
+      font-weight: 900;
+      color: var(--neon-cyan);
+      text-shadow: var(--glow-cyan);
+      animation: countPulse 0.5s ease-out;
+    }
+    .countdown-number.go {
+      color: var(--neon-green);
+      text-shadow: var(--glow-green);
+      font-size: 5rem;
+    }
+    @keyframes countPulse {
+      0% { transform: scale(2); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ========== GAME SCREEN ========== */
+    .game-hud {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 30px;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .hud-item {
+      background: var(--bg-card);
+      border: 1px solid #2a2a5a;
+      border-radius: 10px;
+      padding: 12px 20px;
+      text-align: center;
+      flex: 1;
+      min-width: 100px;
+    }
+    .hud-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+    .hud-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .hud-value.wpm { color: var(--neon-cyan); }
+    .hud-value.accuracy { color: var(--neon-green); }
+    .hud-value.timer { color: var(--neon-yellow); }
+
+    /* Progress bar */
+    .progress-container {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-card);
+      border-radius: 4px;
+      margin-bottom: 30px;
+      overflow: hidden;
+      border: 1px solid #2a2a5a;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.3s ease;
+      box-shadow: var(--glow-cyan);
+    }
+
+    /* Phrase display */
+    .phrase-display {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid #2a2a5a;
+      border-radius: 14px;
+      padding: 30px;
+      margin-bottom: 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      line-height: 1.8;
+      letter-spacing: 0.5px;
+      min-height: 120px;
+      position: relative;
+    }
+    .phrase-display .char {
+      transition: color 0.05s;
+      border-radius: 2px;
+      padding: 1px 0;
+    }
+    .phrase-display .char.correct { color: var(--correct); }
+    .phrase-display .char.wrong {
+      color: var(--wrong);
+      background: #ff2d5522;
+      text-decoration: underline;
+    }
+    .phrase-display .char.current {
+      background: var(--neon-cyan);
+      color: var(--bg-dark);
+      border-radius: 2px;
+      animation: blink 1s step-end infinite;
+    }
+    .phrase-display .char.pending { color: var(--text-dim); }
+
+    @keyframes blink {
+      50% { opacity: 0.7; }
+    }
+
+    .phrase-source {
+      text-align: right;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 12px;
+      font-style: italic;
+    }
+
+    /* Typing input */
+    .type-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 2px solid #2a2a5a;
+      color: var(--text);
+      padding: 18px 22px;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      outline: none;
+      transition: all 0.2s;
+      caret-color: var(--neon-cyan);
+    }
+    .type-input:focus { border-color: var(--neon-cyan); box-shadow: var(--glow-cyan); }
+    .type-input.has-error { border-color: var(--wrong); box-shadow: var(--glow-pink); }
+
+    /* ========== RESULT SCREEN ========== */
+    .result-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .result-phrase {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      margin-bottom: 35px;
+      text-align: center;
+      max-width: 500px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      width: 100%;
+      max-width: 500px;
+      margin-bottom: 35px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid #2a2a5a;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    .stat-card.highlight { border-color: var(--neon-cyan); box-shadow: var(--glow-cyan); }
+    .stat-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    .stat-unit {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+
+    .rank-badge {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.9rem;
+      padding: 8px 24px;
+      border-radius: 20px;
+      margin-bottom: 30px;
+      font-weight: 700;
+    }
+    .rank-badge.s { background: #ffd70022; color: #ffd700; border: 1px solid #ffd70055; }
+    .rank-badge.a { background: #39ff1422; color: var(--neon-green); border: 1px solid #39ff1455; }
+    .rank-badge.b { background: #00f0ff22; color: var(--neon-cyan); border: 1px solid #00f0ff55; }
+    .rank-badge.c { background: #b026ff22; color: var(--neon-purple); border: 1px solid #b026ff55; }
+    .rank-badge.d { background: #ff2d9522; color: var(--neon-pink); border: 1px solid #ff2d9555; }
+
+    /* Ranking table */
+    .ranking-section {
+      width: 100%;
+      max-width: 500px;
+      margin-bottom: 30px;
+    }
+    .ranking-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 14px;
+    }
+    .ranking-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .ranking-table th {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid #2a2a5a;
+    }
+    .ranking-table td {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      padding: 10px 12px;
+      border-bottom: 1px solid #1a1a3a;
+    }
+    .ranking-table tr.current { background: #00f0ff0a; }
+    .ranking-table tr.current td { color: var(--neon-cyan); }
+    .ranking-pos { color: var(--text-dim); width: 30px; }
+    .ranking-name { color: var(--text); }
+    .ranking-wpm { color: var(--neon-cyan); text-align: right; }
+
+    .btn-group {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn-again {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 14px 40px;
+      border: 2px solid var(--neon-green);
+      background: transparent;
+      color: var(--neon-green);
+      border-radius: 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      transition: all 0.3s;
+    }
+    .btn-again:hover {
+      background: var(--neon-green);
+      color: var(--bg-dark);
+      box-shadow: var(--glow-green);
+    }
+    .btn-home {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 14px 40px;
+      border: 2px solid var(--text-dim);
+      background: transparent;
+      color: var(--text-dim);
+      border-radius: 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      transition: all 0.3s;
+    }
+    .btn-home:hover { border-color: var(--text); color: var(--text); }
+
+    /* ========== KEY HINTS ========== */
+    .key-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      margin-top: 20px;
+    }
+    kbd {
+      background: var(--bg-card);
+      border: 1px solid #2a2a5a;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 500px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .game-hud { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== START SCREEN ===== -->
+  <div id="screen-start" class="screen active">
+    <div class="logo">
+      <span class="type">TYPE</span><span class="racer">RACER</span> <span class="br">BR</span>
+    </div>
+    <p class="subtitle">Prove que seus dedos sao os mais rapidos do Brasil</p>
+
+    <div class="category-section">
+      <label>Categoria</label>
+      <div class="categories" id="categories">
+        <button class="cat-btn selected" data-cat="todas">Todas</button>
+        <button class="cat-btn" data-cat="musicas">Musicas</button>
+        <button class="cat-btn" data-cat="memes">Memes</button>
+        <button class="cat-btn" data-cat="ditados">Ditados</button>
+        <button class="cat-btn" data-cat="cultura">Cultura Pop</button>
+      </div>
+    </div>
+
+    <div class="player-input">
+      <label>Seu nome</label>
+      <input type="text" id="player-name" placeholder="Digite seu apelido..." maxlength="20" autocomplete="off">
+    </div>
+
+    <button class="btn-play" id="btn-start">Jogar</button>
+    <p class="key-hint" style="margin-top: 16px">Pressione <kbd>Enter</kbd> para iniciar</p>
+  </div>
+
+  <!-- ===== COUNTDOWN OVERLAY ===== -->
+  <div class="countdown-overlay" id="countdown-overlay">
+    <div class="countdown-number" id="countdown-number">3</div>
+  </div>
+
+  <!-- ===== GAME SCREEN ===== -->
+  <div id="screen-game" class="screen">
+    <div class="game-hud">
+      <div class="hud-item">
+        <div class="hud-label">WPM</div>
+        <div class="hud-value wpm" id="hud-wpm">0</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">Precisao</div>
+        <div class="hud-value accuracy" id="hud-accuracy">100%</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">Tempo</div>
+        <div class="hud-value timer" id="hud-timer">0.0s</div>
+      </div>
+    </div>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div class="phrase-display" id="phrase-display"></div>
+
+    <input type="text" class="type-input" id="type-input" placeholder="Comece a digitar aqui..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </div>
+
+  <!-- ===== RESULT SCREEN ===== -->
+  <div id="screen-result" class="screen">
+    <div class="result-title" id="result-title">Resultado</div>
+    <p class="result-phrase" id="result-phrase"></p>
+
+    <div class="rank-badge" id="rank-badge">RANK S</div>
+
+    <div class="stats-grid">
+      <div class="stat-card highlight">
+        <div class="stat-label">Velocidade</div>
+        <div class="stat-value" style="color: var(--neon-cyan)"><span id="stat-wpm">0</span> <span class="stat-unit">WPM</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Precisao</div>
+        <div class="stat-value" style="color: var(--neon-green)"><span id="stat-accuracy">0</span><span class="stat-unit">%</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tempo</div>
+        <div class="stat-value" style="color: var(--neon-yellow)"><span id="stat-time">0</span><span class="stat-unit">s</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Caracteres</div>
+        <div class="stat-value" style="color: var(--neon-purple)"><span id="stat-chars">0</span></div>
+      </div>
+    </div>
+
+    <div class="ranking-section">
+      <div class="ranking-title">Ranking Local</div>
+      <table class="ranking-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Jogador</th>
+            <th style="text-align:right">WPM</th>
+          </tr>
+        </thead>
+        <tbody id="ranking-body"></tbody>
+      </table>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-again" id="btn-again">Jogar de novo</button>
+      <button class="btn-home" id="btn-home">Inicio</button>
+    </div>
+    <p class="key-hint" style="margin-top: 16px">Pressione <kbd>Enter</kbd> para jogar novamente</p>
+  </div>
+
+  <script>
+    // ==========================================
+    // BANCO DE FRASES
+    // ==========================================
+    const PHRASES = {
+      musicas: [
+        { text: "Eu sei que vou te amar por toda a minha vida eu vou te amar", source: "Tom Jobim" },
+        { text: "Olha que coisa mais linda mais cheia de graca e ela menina que vem e que passa", source: "Tom Jobim - Garota de Ipanema" },
+        { text: "Deixa eu dizer que te amo deixa eu pensar em voce isso me acalma me acolhe a alma isso me ajuda a viver", source: "Roupa Nova" },
+        { text: "Nao existe amor em SP os paulistas nao sabem amar a cidade nao tem tempo pra perder", source: "Criolo" },
+        { text: "Eu sou de ninguem eu sou de todo mundo e todo mundo me quer bem", source: "Marisa Monte" },
+        { text: "Quando voce foi embora fez se noite em meu viver", source: "Roberto Carlos" },
+        { text: "Trem das onze esta saindo da plataforma dez nao posso ficar nem mais um minuto com voce", source: "Adoniram Barbosa" },
+        { text: "O mundo e um moinho vai triturar teus sonhos tao finos", source: "Cartola" },
+        { text: "Pais tropical abencoado por Deus e bonito por natureza", source: "Jorge Ben Jor" },
+        { text: "Mas e claro que o sol vai voltar amanha mais uma vez eu sei", source: "Legiao Urbana" },
+        { text: "E eu nao posso mais fugir disso tudo que me assombra toda noite", source: "Charlie Brown Jr" },
+        { text: "Quem me dera ao menos uma vez ter de volta todo o ouro que entreguei", source: "Legiao Urbana" },
+        { text: "Andar com fe eu vou que a fe nao costuma falhar", source: "Gilberto Gil" },
+        { text: "Eu quis dizer aquilo tudo que ficou entupido a semana inteira", source: "Chico Buarque" },
+        { text: "Maluco beleza hoje eu vou pulsar nao vou dormir eu vou ficar acordado", source: "Raul Seixas" },
+      ],
+      memes: [
+        { text: "Voce nao e voce quando esta com fome come um snickers", source: "Meme classico" },
+        { text: "Gente como a gente nao desiste nunca mesmo quando tudo parece impossivel", source: "Internet BR" },
+        { text: "Nunca nem vi nunca nem olhei nao conhego essa pessoa", source: "Meme BR" },
+        { text: "Se correr o bicho pega se ficar o bicho come entao e melhor comer correndo", source: "Ditado zoeiro" },
+        { text: "Calma calabreso as coisas vao se resolver pode confiar no processo", source: "Meme BR" },
+        { text: "Errou feio errou rude nao era bem assim que a coisa funcionava", source: "Internet BR" },
+        { text: "E o Brasil nao e para amadores aqui as coisas acontecem de um jeito unico", source: "Internet BR" },
+        { text: "Rapaz estou ate agora tentando entender o que aconteceu aqui", source: "Meme BR" },
+        { text: "Eu no lugar dele nao fazia isso de jeito nenhum podem ter certeza", source: "Internet BR" },
+        { text: "Na moral mano isso nao pode ser real alguem me belisca por favor", source: "Meme BR" },
+      ],
+      ditados: [
+        { text: "Agua mole em pedra dura tanto bate ate que fura", source: "Ditado popular" },
+        { text: "Quem com ferro fere com ferro sera ferido", source: "Ditado popular" },
+        { text: "De grao em grao a galinha enche o papo", source: "Ditado popular" },
+        { text: "Mais vale um passaro na mao do que dois voando", source: "Ditado popular" },
+        { text: "Quem nao tem cao caca com gato", source: "Ditado popular" },
+        { text: "Em terra de cego quem tem um olho e rei", source: "Ditado popular" },
+        { text: "A pressa e inimiga da perfeicao", source: "Ditado popular" },
+        { text: "Deus ajuda quem cedo madruga", source: "Ditado popular" },
+        { text: "Quem nao arrisca nao petisca", source: "Ditado popular" },
+        { text: "O barato sai caro e o caro sai barato", source: "Ditado popular" },
+        { text: "Cachorro que ladra nao morde", source: "Ditado popular" },
+        { text: "Casa de ferreiro espeto de pau", source: "Ditado popular" },
+      ],
+      cultura: [
+        { text: "Com grandes poderes vem grandes responsabilidades ja dizia o tio Ben", source: "Homem-Aranha" },
+        { text: "A vida e como uma caixa de bombons voce nunca sabe o que vai encontrar", source: "Forrest Gump" },
+        { text: "Houston nos temos um problema e ele nao e pequeno", source: "Apollo 13" },
+        { text: "Eu sou inevitavel e nada pode mudar isso", source: "Thanos - Vingadores" },
+        { text: "Ate o infinito e alem ninguem pode nos parar agora", source: "Buzz Lightyear" },
+        { text: "A primeira regra do clube da luta e voce nao fala sobre o clube da luta", source: "Clube da Luta" },
+        { text: "Que a forca esteja com voce jovem padawan", source: "Star Wars" },
+        { text: "Depois de tudo isso eu ainda escolho acreditar nas pessoas", source: "Cultura pop BR" },
+        { text: "Voce nao pode passar eu sou um servidor do fogo secreto", source: "Gandalf - Senhor dos Aneis" },
+        { text: "Eu vou fazer uma oferta que ele nao pode recusar", source: "O Poderoso Chefao" },
+      ],
+    };
+
+    // ==========================================
+    // GAME STATE
+    // ==========================================
+    const state = {
+      playerName: '',
+      category: 'todas',
+      currentPhrase: null,
+      charIndex: 0,
+      errors: 0,
+      totalTyped: 0,
+      startTime: null,
+      timerInterval: null,
+      finished: false,
+    };
+
+    // ==========================================
+    // DOM ELEMENTS
+    // ==========================================
+    const $ = id => document.getElementById(id);
+    const screens = {
+      start: $('screen-start'),
+      game: $('screen-game'),
+      result: $('screen-result'),
+    };
+
+    // ==========================================
+    // SCREEN NAVIGATION
+    // ==========================================
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[name].classList.add('active');
+    }
+
+    // ==========================================
+    // CATEGORY SELECTION
+    // ==========================================
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.category = btn.dataset.cat;
+      });
+    });
+
+    // ==========================================
+    // GET RANDOM PHRASE
+    // ==========================================
+    function getRandomPhrase() {
+      let pool;
+      if (state.category === 'todas') {
+        pool = Object.values(PHRASES).flat();
+      } else {
+        pool = PHRASES[state.category] || [];
+      }
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    // ==========================================
+    // RENDER PHRASE
+    // ==========================================
+    function renderPhrase() {
+      const display = $('phrase-display');
+      const text = state.currentPhrase.text;
+      let html = '';
+      for (let i = 0; i < text.length; i++) {
+        let cls = 'pending';
+        if (i < state.charIndex) {
+          cls = state.charErrors && state.charErrors[i] ? 'wrong' : 'correct';
+        } else if (i === state.charIndex) {
+          cls = 'current';
+        }
+        const ch = text[i] === ' ' ? '&nbsp;' : text[i];
+        html += `<span class="char ${cls}">${ch}</span>`;
+      }
+      html += `<div class="phrase-source">— ${state.currentPhrase.source}</div>`;
+      display.innerHTML = html;
+    }
+
+    // ==========================================
+    // UPDATE HUD
+    // ==========================================
+    function updateHUD() {
+      if (!state.startTime) return;
+      const elapsed = (Date.now() - state.startTime) / 1000;
+      const minutes = elapsed / 60;
+      const wordsTyped = state.charIndex / 5;
+      const wpm = minutes > 0 ? Math.round(wordsTyped / minutes) : 0;
+      const accuracy = state.totalTyped > 0
+        ? Math.round(((state.totalTyped - state.errors) / state.totalTyped) * 100)
+        : 100;
+      const progress = (state.charIndex / state.currentPhrase.text.length) * 100;
+
+      $('hud-wpm').textContent = wpm;
+      $('hud-accuracy').textContent = accuracy + '%';
+      $('hud-timer').textContent = elapsed.toFixed(1) + 's';
+      $('progress-bar').style.width = progress + '%';
+    }
+
+    // ==========================================
+    // COUNTDOWN
+    // ==========================================
+    function startCountdown(callback) {
+      const overlay = $('countdown-overlay');
+      const numEl = $('countdown-number');
+      overlay.classList.add('active');
+      let count = 3;
+      numEl.textContent = count;
+      numEl.className = 'countdown-number';
+
+      const interval = setInterval(() => {
+        count--;
+        if (count > 0) {
+          numEl.textContent = count;
+          numEl.className = 'countdown-number';
+          void numEl.offsetWidth; // reflow for animation
+          numEl.className = 'countdown-number';
+        } else if (count === 0) {
+          numEl.textContent = 'VAI!';
+          numEl.className = 'countdown-number go';
+        } else {
+          clearInterval(interval);
+          overlay.classList.remove('active');
+          callback();
+        }
+      }, 700);
+    }
+
+    // ==========================================
+    // START GAME
+    // ==========================================
+    function startGame() {
+      const nameInput = $('player-name');
+      state.playerName = nameInput.value.trim() || 'Anonimo';
+      state.currentPhrase = getRandomPhrase();
+      state.charIndex = 0;
+      state.errors = 0;
+      state.totalTyped = 0;
+      state.startTime = null;
+      state.finished = false;
+      state.charErrors = {};
+
+      showScreen('game');
+      renderPhrase();
+      $('hud-wpm').textContent = '0';
+      $('hud-accuracy').textContent = '100%';
+      $('hud-timer').textContent = '0.0s';
+      $('progress-bar').style.width = '0%';
+
+      const input = $('type-input');
+      input.value = '';
+      input.classList.remove('has-error');
+
+      startCountdown(() => {
+        input.focus();
+        state.startTime = Date.now();
+        state.timerInterval = setInterval(updateHUD, 100);
+      });
+    }
+
+    // ==========================================
+    // TYPING HANDLER
+    // ==========================================
+    $('type-input').addEventListener('input', (e) => {
+      if (state.finished || !state.startTime) return;
+
+      const input = e.target;
+      const typed = input.value;
+      const phrase = state.currentPhrase.text;
+
+      // We compare the full typed string against the phrase
+      state.charIndex = typed.length;
+      state.totalTyped++;
+
+      // Check last character
+      const lastIdx = typed.length - 1;
+      if (lastIdx >= 0 && lastIdx < phrase.length) {
+        if (typed[lastIdx] !== phrase[lastIdx]) {
+          state.errors++;
+          state.charErrors[lastIdx] = true;
+          input.classList.add('has-error');
+        } else {
+          state.charErrors[lastIdx] = false;
+          input.classList.remove('has-error');
+        }
+      }
+
+      renderPhrase();
+      updateHUD();
+
+      // Check completion
+      if (typed.length >= phrase.length) {
+        finishGame();
+      }
+    });
+
+    // Prevent paste
+    $('type-input').addEventListener('paste', e => e.preventDefault());
+
+    // ==========================================
+    // FINISH GAME
+    // ==========================================
+    function finishGame() {
+      state.finished = true;
+      clearInterval(state.timerInterval);
+
+      const elapsed = (Date.now() - state.startTime) / 1000;
+      const minutes = elapsed / 60;
+      const wordsTyped = state.currentPhrase.text.length / 5;
+      const wpm = Math.round(wordsTyped / minutes);
+      const accuracy = state.totalTyped > 0
+        ? Math.round(((state.totalTyped - state.errors) / state.totalTyped) * 100)
+        : 100;
+
+      // Rank calculation
+      let rank, rankClass, title;
+      if (wpm >= 80 && accuracy >= 95) { rank = 'S'; rankClass = 's'; title = 'LENDARIO!'; }
+      else if (wpm >= 60 && accuracy >= 90) { rank = 'A'; rankClass = 'a'; title = 'IMPRESSIONANTE!'; }
+      else if (wpm >= 40 && accuracy >= 85) { rank = 'B'; rankClass = 'b'; title = 'MUITO BOM!'; }
+      else if (wpm >= 25 && accuracy >= 75) { rank = 'C'; rankClass = 'c'; title = 'NADA MAL!'; }
+      else { rank = 'D'; rankClass = 'd'; title = 'CONTINUE TREINANDO!'; }
+
+      // Show results
+      showScreen('result');
+      $('result-title').textContent = title;
+      $('result-phrase').textContent = `"${state.currentPhrase.text}"`;
+      $('rank-badge').textContent = `RANK ${rank}`;
+      $('rank-badge').className = `rank-badge ${rankClass}`;
+      $('stat-wpm').textContent = wpm;
+      $('stat-accuracy').textContent = accuracy;
+      $('stat-time').textContent = elapsed.toFixed(1);
+      $('stat-chars').textContent = state.currentPhrase.text.length;
+
+      // Save to ranking
+      saveRanking(state.playerName, wpm, accuracy);
+      renderRanking(wpm);
+    }
+
+    // ==========================================
+    // LOCAL RANKING (LocalStorage)
+    // ==========================================
+    function getRanking() {
+      try {
+        return JSON.parse(localStorage.getItem('typeracer-br-ranking')) || [];
+      } catch { return []; }
+    }
+
+    function saveRanking(name, wpm, accuracy) {
+      const ranking = getRanking();
+      ranking.push({ name, wpm, accuracy, date: Date.now() });
+      ranking.sort((a, b) => b.wpm - a.wpm);
+      localStorage.setItem('typeracer-br-ranking', JSON.stringify(ranking.slice(0, 50)));
+    }
+
+    function renderRanking(currentWpm) {
+      const ranking = getRanking();
+      const tbody = $('ranking-body');
+      tbody.innerHTML = '';
+
+      const top10 = ranking.slice(0, 10);
+      top10.forEach((entry, i) => {
+        const isCurrent = entry.name === state.playerName && entry.wpm === currentWpm;
+        const tr = document.createElement('tr');
+        if (isCurrent) tr.classList.add('current');
+        tr.innerHTML = `
+          <td class="ranking-pos">${i + 1}</td>
+          <td class="ranking-name">${entry.name}</td>
+          <td class="ranking-wpm">${entry.wpm} wpm</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ==========================================
+    // EVENT LISTENERS
+    // ==========================================
+    $('btn-start').addEventListener('click', startGame);
+    $('btn-again').addEventListener('click', startGame);
+    $('btn-home').addEventListener('click', () => showScreen('start'));
+
+    // Enter key shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        if (screens.start.classList.contains('active')) {
+          startGame();
+        } else if (screens.result.classList.contains('active')) {
+          startGame();
+        }
+      }
+    });
+
+    // Auto focus name input on load
+    $('player-name').focus();
+  </script>
+</body>
+</html>
